@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Антиплагиат — проверка статей</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <span class="badge">Русский интерфейс</span>
+        <h1>Система проверки оригинальности статей</h1>
+        <p class="lead">Понятный интерфейс без Swagger: сначала добавьте источники в корпус, затем загрузите статью на проверку и откройте готовый отчёт.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#check-card">Проверить статью</a>
+        <a class="btn btn-secondary" href="#corpus-card">Загрузить источники</a>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Документов в корпусе</span>
+        <strong class="stat-value">{{ stats.documents }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Сегментов в базе</span>
+        <strong class="stat-value">{{ stats.segments }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Проверок выполнено</span>
+        <strong class="stat-value">{{ stats.reports }}</strong>
+      </article>
+    </section>
+
+    <section class="tips-grid">
+      <article class="info-card">
+        <h2>Как пользоваться</h2>
+        <ol>
+          <li>Добавьте в корпус статьи, дипломы или иные тексты для сравнения.</li>
+          <li>Загрузите отдельную статью в блоке «Проверить статью».</li>
+          <li>После завершения проверки откройте HTML-отчёт.</li>
+        </ol>
+      </article>
+      <article class="info-card">
+        <h2>Поддерживаемые форматы</h2>
+        <p><strong>.txt</strong>, <strong>.docx</strong>, <strong>.pdf</strong></p>
+        <p class="muted">Для индексации документ должен быть не слишком коротким. Процент оригинальности зависит от полноты вашего корпуса.</p>
+      </article>
+    </section>
+
+    <section class="main-grid">
+      <article class="card" id="corpus-card">
+        <div class="card-header">
+          <div>
+            <h2>Загрузить документ в корпус</h2>
+            <p class="muted">Этот документ станет источником для будущих проверок.</p>
+          </div>
+        </div>
+        <form id="upload-form" class="form-card">
+          <label class="file-label">
+            <span>Выберите файл источника</span>
+            <input type="file" name="file" accept=".txt,.docx,.pdf" required />
+          </label>
+          <button type="submit" class="btn btn-primary">Добавить в корпус</button>
+        </form>
+        <div id="upload-result" class="result-box hidden"></div>
+      </article>
+
+      <article class="card" id="check-card">
+        <div class="card-header">
+          <div>
+            <h2>Проверить статью</h2>
+            <p class="muted">Загрузите текст, который нужно проверить на оригинальность.</p>
+          </div>
+        </div>
+        <form id="check-form" class="form-card">
+          <label class="file-label">
+            <span>Выберите проверяемый файл</span>
+            <input type="file" name="file" accept=".txt,.docx,.pdf" required />
+          </label>
+          <button type="submit" class="btn btn-primary">Запустить проверку</button>
+        </form>
+        <div id="check-result" class="result-box hidden"></div>
+      </article>
+    </section>
+
+    <section class="tables-grid">
+      <article class="card">
+        <div class="card-header">
+          <h2>Последние документы в корпусе</h2>
+        </div>
+        {% if recent_documents %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Файл</th>
+                <th>Сегменты</th>
+                <th>Дата</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for doc in recent_documents %}
+              <tr>
+                <td>{{ doc.id }}</td>
+                <td>{{ doc.filename }}</td>
+                <td>{{ doc.segments_count }}</td>
+                <td>{{ doc.created_at }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="muted">Пока нет загруженных документов.</p>
+        {% endif %}
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Последние отчёты</h2>
+        </div>
+        {% if recent_reports %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Файл</th>
+                <th>Оригинальность</th>
+                <th>Отчёт</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for report in recent_reports %}
+              <tr>
+                <td>{{ report.id }}</td>
+                <td>{{ report.filename }}</td>
+                <td>{{ report.originality_percent }}%</td>
+                <td><a href="/reports/{{ report.id }}" target="_blank">Открыть</a></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="muted">Пока нет ни одного отчёта.</p>
+        {% endif %}
+      </article>
+    </section>
+  </div>
+
+  <script>
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function setResult(elementId, type, html) {
+      const box = document.getElementById(elementId);
+      box.className = `result-box ${type}`;
+      box.classList.remove('hidden');
+      box.innerHTML = html;
+    }
+
+    async function bindForm(formId, endpoint, resultId, mode) {
+      const form = document.getElementById(formId);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        setResult(resultId, 'loading', '<strong>Идёт обработка...</strong><br>Подождите несколько секунд.');
+
+        try {
+          const response = await fetch(endpoint, { method: 'POST', body: data });
+          const json = await response.json();
+
+          if (!response.ok || json.status === 'error') {
+            setResult(resultId, 'error', `<strong>Ошибка:</strong> ${escapeHtml(json.message || 'Не удалось выполнить запрос.')}`);
+            return;
+          }
+
+          if (mode === 'upload') {
+            setResult(
+              resultId,
+              'success',
+              `<strong>${escapeHtml(json.message)}</strong><br>
+               ID документа: ${escapeHtml(json.document_id)}<br>
+               Проиндексировано сегментов: ${escapeHtml(json.segments_indexed)}<br>
+               Документов в корпусе: ${escapeHtml(json.document_count)}<br><br>
+               <button class="btn btn-secondary" onclick="window.location.reload()">Обновить страницу</button>`
+            );
+          } else {
+            const reportUrl = escapeHtml(json.report_url);
+            setResult(
+              resultId,
+              'success',
+              `<strong>${escapeHtml(json.message)}</strong><br>
+               Оригинальность: <strong>${escapeHtml(json.originality_percent)}%</strong><br>
+               Подозрительный текст: ${escapeHtml(json.suspicious_percent)}%<br>
+               Подозрительных сегментов: ${escapeHtml(json.suspicious_segments)} из ${escapeHtml(json.total_segments)}<br><br>
+               <a class="btn btn-primary" href="${reportUrl}" target="_blank">Открыть отчёт</a>
+               <button class="btn btn-secondary" onclick="window.location.reload()">Обновить список отчётов</button>`
+            );
+          }
+        } catch (error) {
+          setResult(resultId, 'error', `<strong>Ошибка соединения:</strong> ${escapeHtml(error.message)}`);
+        }
+      });
+    }
+
+    bindForm('upload-form', '/documents/upload', 'upload-result', 'upload');
+    bindForm('check-form', '/check', 'check-result', 'check');
+  </script>
+</body>
+</html>

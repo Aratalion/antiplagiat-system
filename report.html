@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Отчёт проверки — {{ report.filename }}</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page report-page">
+    <header class="report-header card">
+      <div>
+        <span class="badge">Отчёт проверки</span>
+        <h1>{{ report.filename }}</h1>
+        <p class="muted">ID отчёта: {{ report.report_id }}</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-secondary" href="/">На главную</a>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <article class="stat-card success-tone">
+        <span class="stat-label">Оригинальность</span>
+        <strong class="stat-value">{{ report.originality_percent }}%</strong>
+      </article>
+      <article class="stat-card warning-tone">
+        <span class="stat-label">Подозрительный текст</span>
+        <strong class="stat-value">{{ report.suspicious_percent }}%</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Подозрительные сегменты</span>
+        <strong class="stat-value">{{ report.suspicious_segments }} / {{ report.total_segments }}</strong>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Найденные совпадения</h2>
+      </div>
+      {% if report.matches %}
+        <div class="matches-list">
+        {% for m in report.matches %}
+          <article class="match-card {{ m.risk_level }}">
+            <div class="match-topline">
+              <h3>Фрагмент №{{ m.segment_index }}</h3>
+              <span class="risk-pill {{ m.risk_level }}">
+                {% if m.risk_level == 'high' %}Высокий риск{% elif m.risk_level == 'medium' %}Средний риск{% else %}Низкий риск{% endif %}
+              </span>
+            </div>
+            <div class="score-grid">
+              <div><span>Лексическое сходство</span><strong>{{ m.lexical_score }}</strong></div>
+              <div><span>Шинглы</span><strong>{{ m.shingle_score }}</strong></div>
+              <div><span>Семантическое сходство</span><strong>{{ m.semantic_score if m.semantic_score is not none else '—' }}</strong></div>
+              <div><span>Итоговый балл</span><strong>{{ m.combined_score }}</strong></div>
+            </div>
+            <p><strong>Источник:</strong> {{ m.source_filename }} (document_id={{ m.source_document_id }})</p>
+            <div class="compare-grid">
+              <div class="text-panel">
+                <h4>Проверяемый фрагмент</h4>
+                <p>{{ m.suspicious_text }}</p>
+              </div>
+              <div class="text-panel">
+                <h4>Похожий источник</h4>
+                <p>{{ m.source_text }}</p>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Значимых совпадений не найдено.</p>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Отчёт проверки — submitted.txt</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 32px; line-height: 1.45; }
+    h1, h2, h3 { margin-bottom: 8px; }
+    .summary { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .metric { border: 1px solid #ddd; border-radius: 10px; padding: 16px; min-width: 180px; }
+    .match { border: 1px solid #ddd; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .high { border-left: 8px solid #cc2f2f; }
+    .medium { border-left: 8px solid #d98b00; }
+    .low { border-left: 8px solid #888; }
+    .text-box { background: #fafafa; border-radius: 8px; padding: 12px; margin-top: 8px; white-space: pre-wrap; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Отчёт проверки оригинальности</h1>
+  <p class="muted">Файл: submitted.txt · ID отчёта: 1</p>
+
+  <div class="summary">
+    <div class="metric">
+      <h3>Оригинальность</h3>
+      <div><strong>65.0%</strong></div>
+    </div>
+    <div class="metric">
+      <h3>Подозрительный текст</h3>
+      <div><strong>35.0%</strong></div>
+    </div>
+    <div class="metric">
+      <h3>Сегменты</h3>
+      <div>1 / 1</div>
+    </div>
+  </div>
+
+  <h2>Найденные совпадения</h2>
+  
+    
+      <div class="match low">
+        <h3>Фрагмент #0 · риск: low</h3>
+        <table>
+          <tr>
+            <th>Лексическое сходство</th>
+            <td>0.3636</td>
+          </tr>
+          <tr>
+            <th>Шинглы</th>
+            <td>0.0357</td>
+          </tr>
+          <tr>
+            <th>Семантическое сходство</th>
+            <td>None</td>
+          </tr>
+          <tr>
+            <th>Итоговый балл</th>
+            <td>0.1907</td>
+          </tr>
+          <tr>
+            <th>Источник</th>
+            <td>source1.txt (document_id=1)</td>
+          </tr>
+        </table>
+        <div class="text-box"><strong>Проверяемый фрагмент:</strong>
+социальные сети являются важным каналом распространения информации в цифровую эпоху алгоритмические рекомендации повышают заметность одних сообщений и уменьшают заметность других это оказывает влияние на общественную повестку и формирование мнений кроме того в задачах поиска заимствований часто сочетают tf-idf косинусную меру и эмбеддинги предложений</div>
+        <div class="text-box"><strong>Похожий источник:</strong>
+социальные сети стали одним из ключевых каналов распространения информации в цифровую эпоху алгоритмические рекомендации усиливают видимость одних сообщений и снижают видимость других это влияет на общественную повестку политические дискуссии и формирование мнений исследователи отмечают что скорость распространения сообщений часто важнее их достоверности поэтому цифровая грамотность и проверка источников становятся критически важными навыками</div>
+      </div>
+    
+  
+</body>
+</html>
